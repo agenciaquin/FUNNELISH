@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { CACHE_UN_ANO, optimizarImagen } from '@/lib/optimizar-imagen-servidor';
+import { r2Configurado, subirR2 } from '@/lib/r2';
 
 export const maxDuration = 60;
 
@@ -19,6 +20,13 @@ export async function POST(req: NextRequest) {
     // Se comprime en el servidor: cubre cualquier subida, venga de donde venga.
     const img = await optimizarImagen(Buffer.from(await file.arrayBuffer()), file.type);
     const ruta = `embudos/${slug}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${img.ext}`;
+
+    // Fotos NUEVAS van a Cloudflare R2 (egress gratis). Si R2 no está configurado,
+    // se cae a Supabase Storage (respaldo), para no romper nada.
+    if (r2Configurado()) {
+      const url = await subirR2(ruta, img.buffer, img.contentType);
+      return NextResponse.json({ ok: true, url });
+    }
 
     const supabase = createServerSupabaseClient();
     const { error } = await supabase.storage
