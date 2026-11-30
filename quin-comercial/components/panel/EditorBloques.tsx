@@ -1224,7 +1224,7 @@ export default function EditorBloques({
       return cont(esVid
         ? <video src={src} className="w-full object-cover bg-black" style={estilo} />
         // eslint-disable-next-line @next/next/no-img-element
-        : <img src={src} alt="" className={`w-full object-cover ${h > 0 ? '' : 'aspect-square'}`} style={estilo} />);
+        : <img src={src} alt="" className={`w-full ${h > 0 ? 'object-cover' : 'block h-auto'}`} style={estilo} />);
     }
     if (b.tipo === 'boton_comprar') return <div className="px-3 py-3"><div style={{ background: acento.boton }} className="rounded-full text-white text-center font-extrabold py-3 text-lg leading-tight">COMPRAR<br /><span className="text-sm">CONTRA ENTREGA →</span></div></div>;
     if (b.tipo === 'precio') { const P = b.props ?? {}; return (
