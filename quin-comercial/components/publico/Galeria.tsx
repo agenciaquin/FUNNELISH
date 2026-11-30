@@ -34,7 +34,12 @@ export default function Galeria({
         onTouchStart={() => { tocado.current = true; setManual(true); }}
       >
         {/* Todas cargadas y superpuestas: el cambio es suave, sin parpadeo */}
-        <div className="relative w-full aspect-square">
+        {/* La imagen activa (invisible, en flujo) define el alto REAL del bloque: la foto se ve a su tamano real, sin recorte ni barras grises. */}
+        <div className="relative w-full">
+          {esVideo(imagenes[i])
+            ? <video src={imagenes[i]} className="block w-full h-auto invisible" muted playsInline />
+            // eslint-disable-next-line @next/next/no-img-element
+            : <img src={imagenes[i]} alt="" aria-hidden className="block w-full h-auto invisible" />}
           {imagenes.map((src, idx) => {
             const clase = `absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
               idx === i ? 'opacity-100' : 'opacity-0'
