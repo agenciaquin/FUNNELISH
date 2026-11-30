@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { CACHE_UN_ANO, optimizarImagen } from '@/lib/optimizar-imagen-servidor';
+import { r2Configurado, subirR2 } from '@/lib/r2';
 
 const BUCKET = 'catalogo-imagenes';
 
@@ -18,6 +19,13 @@ export async function POST(req: NextRequest) {
   // Las fotos de catálogo acaban en WhatsApp: el optimizador nunca devuelve WebP.
   const img  = await optimizarImagen(Buffer.from(await file.arrayBuffer()), file.type);
   const name = `${Date.now()}-${Math.random().toString(36).slice(2)}.${img.ext}`;
+
+  // Fotos NUEVAS de catálogo → Cloudflare R2 (prefijo catalogo/). Respaldo: Supabase.
+  if (r2Configurado()) {
+    const url = await subirR2(`catalogo/${name}`, img.buffer, img.contentType);
+    return NextResponse.json({ url });
+  }
+
   const opciones = { contentType: img.contentType, cacheControl: CACHE_UN_ANO, upsert: false };
 
   // Subir al bucket
